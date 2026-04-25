@@ -12,12 +12,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Protect routes
     const path = window.location.pathname;
-    const isAuthPage = path.includes('login.php') || path.includes('register.php');
+    // Handle root '/', '/login', '/register'
+    const isAuthPage = path === '/login' || path === '/register' || path.includes('login.php') || path.includes('register.php');
 
     if (!currentUser && !isAuthPage) {
-        window.location.href = 'login.php';
+        window.location.href = '/login';
     } else if (currentUser && isAuthPage) {
-        window.location.href = 'dashboard.php';
+        window.location.href = '/dashboard';
     }
 
     // Handle theme initialization

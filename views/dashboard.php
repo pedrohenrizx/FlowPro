@@ -66,7 +66,7 @@
             <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
                     <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Recent Tasks</h2>
-                    <a href="tasks.php" class="text-sm text-primary hover:underline">View all</a>
+                    <a href="/tasks" class="text-sm text-primary hover:underline">View all</a>
                 </div>
                 <ul class="divide-y divide-gray-200 dark:divide-gray-700" id="recent-tasks-list">
                     <!-- Loaded via JS -->
@@ -78,7 +78,7 @@
             <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
                     <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Recent Notes</h2>
-                    <a href="notes.php" class="text-sm text-primary hover:underline">View all</a>
+                    <a href="/notes" class="text-sm text-primary hover:underline">View all</a>
                 </div>
                 <div class="p-6 grid gap-4" id="recent-notes-list">
                     <!-- Loaded via JS -->

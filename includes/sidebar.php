@@ -4,23 +4,23 @@
         <h1 class="text-2xl font-bold text-primary"><i class="fa-solid fa-layer-group mr-2"></i>FlowPro</h1>
     </div>
     <nav class="p-4 space-y-2">
-        <a href="dashboard.php" class="flex items-center px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+        <a href="/dashboard" class="flex items-center px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
             <i class="fa-solid fa-chart-line w-6 text-center"></i>
             <span class="ml-3">Dashboard</span>
         </a>
-        <a href="tasks.php" class="flex items-center px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+        <a href="/tasks" class="flex items-center px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
             <i class="fa-solid fa-check-double w-6 text-center"></i>
             <span class="ml-3">Tasks</span>
         </a>
-        <a href="calendar.php" class="flex items-center px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+        <a href="/calendar" class="flex items-center px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
             <i class="fa-solid fa-calendar-days w-6 text-center"></i>
             <span class="ml-3">Calendar</span>
         </a>
-        <a href="pomodoro.php" class="flex items-center px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+        <a href="/pomodoro" class="flex items-center px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
             <i class="fa-solid fa-stopwatch w-6 text-center"></i>
             <span class="ml-3">Pomodoro</span>
         </a>
-        <a href="notes.php" class="flex items-center px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+        <a href="/notes" class="flex items-center px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
             <i class="fa-solid fa-note-sticky w-6 text-center"></i>
             <span class="ml-3">Notes</span>
         </a>

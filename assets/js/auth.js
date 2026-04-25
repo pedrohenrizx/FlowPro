@@ -8,7 +8,7 @@ async function handleLogin(event) {
 
     try {
         const user = await Parse.User.logIn(username, password);
-        window.location.href = 'dashboard.php';
+        window.location.href = '/dashboard';
     } catch (error) {
         errorText.textContent = error.message;
         errorMsg.classList.remove('hidden');
@@ -31,7 +31,7 @@ async function handleRegister(event) {
 
     try {
         await user.signUp();
-        window.location.href = 'dashboard.php';
+        window.location.href = '/dashboard';
     } catch (error) {
         errorText.textContent = error.message;
         errorMsg.classList.remove('hidden');
@@ -40,6 +40,6 @@ async function handleRegister(event) {
 
 function handleLogout() {
     Parse.User.logOut().then(() => {
-        window.location.href = 'login.php';
+        window.location.href = '/login';
     });
 }

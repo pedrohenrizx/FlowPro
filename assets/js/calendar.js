@@ -75,7 +75,7 @@ function renderCalendar() {
             const isCompleted = t.get('status') === 'completed';
             const colorClass = getPriorityColorClass(t.get('priority'));
             html += `
-                <a href="tasks.php" class="block px-2 py-1 text-xs rounded truncate ${colorClass} ${isCompleted ? 'opacity-50 line-through' : ''}">
+                <a href="/tasks" class="block px-2 py-1 text-xs rounded truncate ${colorClass} ${isCompleted ? 'opacity-50 line-through' : ''}">
                     ${t.get('title')}
                 </a>
             `;

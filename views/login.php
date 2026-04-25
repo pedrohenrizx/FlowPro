@@ -8,7 +8,7 @@
       </h2>
       <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
         Or
-        <a href="register.php" class="font-medium text-primary hover:text-indigo-500">
+        <a href="/register" class="font-medium text-primary hover:text-indigo-500">
           create a new account
         </a>
       </p>
