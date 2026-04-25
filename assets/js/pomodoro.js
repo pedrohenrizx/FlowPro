@@ -4,6 +4,7 @@ const MODES = {
     longBreak: { minutes: 15, label: 'Long Break', color: 'blue-500' }
 };
 
+let isMuted = false;
 let currentMode = 'work';
 let timeLeft = MODES[currentMode].minutes * 60;
 let totalTime = timeLeft;
@@ -11,15 +12,110 @@ let timerId = null;
 let isRunning = false;
 
 document.addEventListener('DOMContentLoaded', () => {
+    loadPomodoroSettings();
     updateDisplay();
+
+    // Load mute preference
+    isMuted = localStorage.getItem('pomodoro_muted') === 'true';
+    updateMuteIcon();
+
     if(Parse.User.current()) {
         loadTodaySessions();
     }
+
+    // Request notification permission
+    if ("Notification" in window && Notification.permission !== "granted" && Notification.permission !== "denied") {
+        Notification.requestPermission();
+    }
+
+    // Spacebar shortcut
+    document.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && e.target === document.body) {
+            e.preventDefault();
+            toggleTimer();
+        }
+    });
 });
 
-function setMode(mode) {
+function loadPomodoroSettings() {
+    const savedWork = localStorage.getItem('pomodoro_work');
+    const savedShort = localStorage.getItem('pomodoro_short');
+    const savedLong = localStorage.getItem('pomodoro_long');
+
+    if (savedWork) MODES.work.minutes = parseInt(savedWork);
+    if (savedShort) MODES.shortBreak.minutes = parseInt(savedShort);
+    if (savedLong) MODES.longBreak.minutes = parseInt(savedLong);
+
+    timeLeft = MODES[currentMode].minutes * 60;
+    totalTime = timeLeft;
+}
+
+function openPomodoroSettings() {
+    document.getElementById('setting-work').value = MODES.work.minutes;
+    document.getElementById('setting-short').value = MODES.shortBreak.minutes;
+    document.getElementById('setting-long').value = MODES.longBreak.minutes;
+    document.getElementById('pomodoro-modal').classList.remove('hidden');
+}
+
+function closePomodoroSettings() {
+    document.getElementById('pomodoro-modal').classList.add('hidden');
+}
+
+function savePomodoroSettings(e) {
+    e.preventDefault();
+    const w = parseInt(document.getElementById('setting-work').value);
+    const s = parseInt(document.getElementById('setting-short').value);
+    const l = parseInt(document.getElementById('setting-long').value);
+
+    localStorage.setItem('pomodoro_work', w);
+    localStorage.setItem('pomodoro_short', s);
+    localStorage.setItem('pomodoro_long', l);
+
+    MODES.work.minutes = w;
+    MODES.shortBreak.minutes = s;
+    MODES.longBreak.minutes = l;
+
+    if (!isRunning) {
+        timeLeft = MODES[currentMode].minutes * 60;
+        totalTime = timeLeft;
+        updateDisplay();
+    }
+
+    closePomodoroSettings();
+    Swal.fire({toast: true, position: 'top-end', icon: 'success', title: 'Settings saved', showConfirmButton: false, timer: 3000});
+}
+
+function toggleMute() {
+    isMuted = !isMuted;
+    localStorage.setItem('pomodoro_muted', isMuted);
+    updateMuteIcon();
+}
+
+function updateMuteIcon() {
+    const btn = document.getElementById('btn-mute');
+    if (isMuted) {
+        btn.innerHTML = '<i class="fa-solid fa-volume-xmark text-xl"></i>';
+        btn.classList.add('text-red-500');
+        btn.classList.remove('text-gray-500');
+    } else {
+        btn.innerHTML = '<i class="fa-solid fa-volume-high text-xl"></i>';
+        btn.classList.remove('text-red-500');
+        btn.classList.add('text-gray-500');
+    }
+}
+
+async function setMode(mode) {
     if (isRunning) {
-        if (!confirm('Timer is running. Are you sure you want to switch modes?')) return;
+        const result = await Swal.fire({
+            title: 'Timer is running',
+            text: 'Are you sure you want to switch modes?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#4f46e5',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, switch it!'
+        });
+        if (!result.isConfirmed) return;
         stopTimer();
     }
 
@@ -103,6 +199,7 @@ function updateDisplay() {
 async function handleTimerComplete() {
     stopTimer();
     playAlarm();
+    showNotification();
 
     if (currentMode === 'work') {
         document.getElementById('session-status').textContent = 'Focus session completed!';
@@ -113,7 +210,16 @@ async function handleTimerComplete() {
     }
 }
 
+function showNotification() {
+    if ("Notification" in window && Notification.permission === "granted") {
+        let title = "Timer Complete!";
+        let body = currentMode === 'work' ? "Great job! Time for a break." : "Break is over. Back to work!";
+        new Notification(title, { body: body, icon: '/manifest.json' }); // reusing manifest as a dummy icon path
+    }
+}
+
 function playAlarm() {
+    if (isMuted) return;
     // Simple beep using Web Audio API
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const osc = ctx.createOscillator();

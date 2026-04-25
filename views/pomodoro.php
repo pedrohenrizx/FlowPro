@@ -8,7 +8,16 @@
             <p class="text-gray-600 dark:text-gray-400 mt-1">Focus on your tasks and track your time.</p>
         </header>
 
-        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 p-8 md:p-12 mb-8">
+        <div class="flex justify-end mb-4">
+            <button onclick="toggleMute()" id="btn-mute" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white transition-colors mr-4">
+                <i class="fa-solid fa-volume-high text-xl"></i>
+            </button>
+            <button onclick="openPomodoroSettings()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white transition-colors">
+                <i class="fa-solid fa-gear text-xl"></i>
+            </button>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-700 p-8 md:p-12 mb-8 relative">
             <!-- Mode Selector -->
             <div class="flex justify-center space-x-2 md:space-x-4 mb-10">
                 <button onclick="setMode('work')" id="btn-work" class="px-4 py-2 rounded-full text-sm font-medium transition-colors bg-primary text-white">Work</button>
@@ -38,6 +47,39 @@
             </div>
 
             <p id="session-status" class="mt-8 text-gray-500 dark:text-gray-400 font-medium">Ready to focus?</p>
+        </div>
+
+        <!-- Pomodoro Settings Modal -->
+        <div id="pomodoro-modal" class="fixed z-50 inset-0 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+          <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closePomodoroSettings()"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full">
+              <form onsubmit="savePomodoroSettings(event)">
+                  <div class="bg-white dark:bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-white mb-4">Timer Settings (minutes)</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Work</label>
+                            <input type="number" id="setting-work" min="1" max="60" required class="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm dark:bg-gray-700 dark:text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Short Break</label>
+                            <input type="number" id="setting-short" min="1" max="30" required class="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm dark:bg-gray-700 dark:text-white">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Long Break</label>
+                            <input type="number" id="setting-long" min="1" max="60" required class="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm dark:bg-gray-700 dark:text-white">
+                        </div>
+                    </div>
+                  </div>
+                  <div class="bg-gray-50 dark:bg-gray-700/50 px-4 py-3 sm:px-6 flex justify-end space-x-3">
+                    <button type="button" onclick="closePomodoroSettings()" class="bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">Cancel</button>
+                    <button type="submit" class="bg-primary border border-transparent rounded-md shadow-sm py-2 px-4 inline-flex justify-center text-sm font-medium text-white hover:bg-indigo-700">Save</button>
+                  </div>
+              </form>
+            </div>
+          </div>
         </div>
 
         <!-- Session History -->

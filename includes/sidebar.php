@@ -24,6 +24,10 @@
             <i class="fa-solid fa-note-sticky w-6 text-center"></i>
             <span class="ml-3">Notes</span>
         </a>
+        <a href="/settings" class="flex items-center px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-indigo-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+            <i class="fa-solid fa-gear w-6 text-center"></i>
+            <span class="ml-3">Settings</span>
+        </a>
     </nav>
     <div class="absolute bottom-0 w-full p-4 border-t border-gray-200 dark:border-gray-700">
         <button onclick="toggleTheme()" class="w-full flex items-center px-4 py-3 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors mb-2">

@@ -74,10 +74,16 @@ function renderCalendar() {
         dayTasks.forEach(t => {
             const isCompleted = t.get('status') === 'completed';
             const colorClass = getPriorityColorClass(t.get('priority'));
+            // Escape values for safe html embedding
+            const safeTitle = escapeHTML(t.get('title'));
+            const safeDesc = escapeHTML(t.get('description') || 'No description provided.');
+            const safeStatus = t.get('status');
+            const safePriority = t.get('priority');
+
             html += `
-                <a href="/tasks" class="block px-2 py-1 text-xs rounded truncate ${colorClass} ${isCompleted ? 'opacity-50 line-through' : ''}">
-                    ${t.get('title')}
-                </a>
+                <button onclick="showTaskDetails('${safeTitle}', '${safeDesc}', '${safeStatus}', '${safePriority}')" class="w-full text-left block px-2 py-1 text-xs rounded truncate transition-opacity hover:opacity-80 ${colorClass} ${isCompleted ? 'opacity-50 line-through' : ''}">
+                    ${safeTitle}
+                </button>
             `;
         });
 
@@ -109,4 +115,50 @@ function getPriorityColorClass(priority) {
 function changeMonth(delta) {
     currentDate.setMonth(currentDate.getMonth() + delta);
     renderCalendar();
+}
+
+function changeYear(delta) {
+    currentDate.setFullYear(currentDate.getFullYear() + delta);
+    renderCalendar();
+}
+
+function showTaskDetails(title, desc, status, priority) {
+    let pColor = '';
+    if (priority === 'high') pColor = 'text-red-500';
+    else if (priority === 'medium') pColor = 'text-yellow-500';
+    else pColor = 'text-green-500';
+
+    Swal.fire({
+        title: title,
+        html: `
+            <div class="text-left mt-4 space-y-3">
+                <p class="text-gray-600 dark:text-gray-300">${desc}</p>
+                <div class="flex items-center justify-between text-sm pt-4 border-t border-gray-200 dark:border-gray-700">
+                    <span><span class="font-medium">Status:</span> ${status}</span>
+                    <span><span class="font-medium">Priority:</span> <span class="${pColor} capitalize">${priority}</span></span>
+                </div>
+            </div>
+        `,
+        showCloseButton: true,
+        showConfirmButton: false,
+        customClass: {
+            container: 'dark:bg-gray-900',
+            popup: 'dark:bg-gray-800 dark:text-white',
+            title: 'dark:text-white',
+            closeButton: 'dark:text-gray-400 dark:hover:text-white'
+        }
+    });
+}
+
+function escapeHTML(str) {
+    if (!str) return '';
+    return str.replace(/[&<>'"]/g,
+        tag => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            "'": '&#39;',
+            '"': '&quot;'
+        }[tag] || tag)
+    );
 }

@@ -61,6 +61,14 @@
             </div>
         </div>
 
+        <!-- Productivity Chart -->
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 border border-gray-100 dark:border-gray-700 mb-8">
+            <h2 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Focus Time (Last 7 Days)</h2>
+            <div class="relative h-64 w-full">
+                <canvas id="productivity-chart"></canvas>
+            </div>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <!-- Recent Tasks -->
             <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
@@ -90,6 +98,8 @@
 </div>
 
 <script src="assets/js/auth.js"></script> <!-- Ensure auth functions are available -->
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="assets/js/dashboard.js"></script>
 
 <?php include 'includes/footer.php'; ?>

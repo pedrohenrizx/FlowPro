@@ -23,7 +23,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Handle theme initialization
     initTheme();
+
+    // Dynamic Page Titles
+    updatePageTitle(path);
+
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/service-worker.js')
+            .then(reg => console.log('SW registered!', reg))
+            .catch(err => console.log('SW registration failed!', err));
+    }
 });
+
+function updatePageTitle(path) {
+    const routeTitles = {
+        '/dashboard': 'Dashboard',
+        '/tasks': 'Tasks',
+        '/pomodoro': 'Pomodoro Timer',
+        '/notes': 'Notes',
+        '/calendar': 'Calendar',
+        '/settings': 'Settings',
+        '/login': 'Login',
+        '/register': 'Register',
+        '/forgot-password': 'Forgot Password'
+    };
+
+    // Exact match or contains
+    let titleStr = 'FlowPro';
+    for (const [route, title] of Object.entries(routeTitles)) {
+        if (path.includes(route)) {
+            titleStr = `${title} - FlowPro`;
+            break;
+        }
+    }
+    document.title = titleStr;
+}
 
 // Theme management
 function initTheme() {

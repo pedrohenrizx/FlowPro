@@ -1,3 +1,5 @@
+let allFetchedTasks = [];
+
 document.addEventListener('DOMContentLoaded', () => {
     const currentUser = Parse.User.current();
     if (currentUser) {
@@ -32,12 +34,42 @@ async function loadTasks() {
     query.addDescending("createdAt");
 
     try {
-        const results = await query.find();
-        renderTasks(results);
+        allFetchedTasks = await query.find();
+        applyClientFilters();
     } catch (error) {
         console.error("Error loading tasks:", error);
         listEl.innerHTML = '<li class="px-6 py-8 text-center text-red-500">Error loading tasks.</li>';
     }
+}
+
+function applyClientFilters() {
+    const searchVal = document.getElementById('search-tasks').value.toLowerCase();
+    const sortVal = document.getElementById('sort-tasks').value;
+
+    let filtered = allFetchedTasks.filter(task => {
+        const title = (task.get('title') || '').toLowerCase();
+        const desc = (task.get('description') || '').toLowerCase();
+        return title.includes(searchVal) || desc.includes(searchVal);
+    });
+
+    if (sortVal === 'deadline') {
+        filtered.sort((a, b) => {
+            const d1 = a.get('deadline') ? a.get('deadline').getTime() : Infinity;
+            const d2 = b.get('deadline') ? b.get('deadline').getTime() : Infinity;
+            return d1 - d2;
+        });
+    } else if (sortVal === 'newest') {
+        filtered.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    } else if (sortVal === 'priority') {
+        const pMap = { 'high': 1, 'medium': 2, 'low': 3 };
+        filtered.sort((a, b) => {
+            const p1 = pMap[a.get('priority') || 'medium'];
+            const p2 = pMap[b.get('priority') || 'medium'];
+            return p1 - p2;
+        });
+    }
+
+    renderTasks(filtered);
 }
 
 function renderTasks(tasks) {
@@ -133,7 +165,7 @@ async function editTask(taskId) {
         document.getElementById('task-modal').classList.remove('hidden');
     } catch (error) {
         console.error('Error fetching task', error);
-        alert('Failed to load task details.');
+        Swal.fire('Error', 'Failed to load task details.', 'error');
     }
 }
 
@@ -177,9 +209,18 @@ async function saveTask(event) {
         await task.save();
         closeTaskModal();
         loadTasks();
+
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: 'Task saved successfully',
+            showConfirmButton: false,
+            timer: 3000
+        });
     } catch (error) {
         console.error('Error saving task', error);
-        alert('Failed to save task.');
+        Swal.fire('Error', 'Failed to save task.', 'error');
     }
 }
 
@@ -193,13 +234,23 @@ async function toggleTaskStatus(taskId, isCompleted) {
         loadTasks(); // Reload to apply filters and styling
     } catch (error) {
         console.error('Error updating status', error);
-        alert('Failed to update status.');
+        Swal.fire('Error', 'Failed to update status.', 'error');
         loadTasks(); // revert UI change
     }
 }
 
 async function deleteTask(taskId) {
-    if (!confirm('Are you sure you want to delete this task?')) return;
+    const result = await Swal.fire({
+        title: 'Are you sure?',
+        text: "You won't be able to revert this!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#4f46e5',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, delete it!'
+    });
+
+    if (!result.isConfirmed) return;
 
     const Task = Parse.Object.extend("Task");
     const query = new Parse.Query(Task);
@@ -207,10 +258,76 @@ async function deleteTask(taskId) {
         const task = await query.get(taskId);
         await task.destroy();
         loadTasks();
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: 'Task deleted',
+            showConfirmButton: false,
+            timer: 3000
+        });
     } catch (error) {
         console.error('Error deleting task', error);
-        alert('Failed to delete task.');
+        Swal.fire('Error', 'Failed to delete task.', 'error');
     }
+}
+
+async function clearCompletedTasks() {
+    const result = await Swal.fire({
+        title: 'Clear completed tasks?',
+        text: "This will permanently delete all your completed tasks.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#4f46e5',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, clear them!'
+    });
+
+    if (!result.isConfirmed) return;
+
+    const user = Parse.User.current();
+    if (!user) return;
+
+    const Task = Parse.Object.extend("Task");
+    const query = new Parse.Query(Task);
+    query.equalTo("user", user);
+    query.equalTo("status", "completed");
+
+    try {
+        const completedTasks = await query.find();
+        await Parse.Object.destroyAll(completedTasks);
+        loadTasks();
+        Swal.fire('Cleared!', 'All completed tasks have been deleted.', 'success');
+    } catch (error) {
+        console.error('Error clearing tasks', error);
+        Swal.fire('Error', 'Failed to clear completed tasks.', 'error');
+    }
+}
+
+function exportTasks() {
+    const user = Parse.User.current();
+    if (!user || allFetchedTasks.length === 0) {
+        Swal.fire('Info', 'No tasks to export.', 'info');
+        return;
+    }
+
+    const exportData = allFetchedTasks.map(task => ({
+        id: task.id,
+        title: task.get('title'),
+        description: task.get('description'),
+        priority: task.get('priority'),
+        status: task.get('status'),
+        deadline: task.get('deadline') ? task.get('deadline').toISOString() : null,
+        createdAt: task.createdAt.toISOString()
+    }));
+
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportData, null, 2));
+    const downloadAnchorNode = document.createElement('a');
+    downloadAnchorNode.setAttribute("href", dataStr);
+    downloadAnchorNode.setAttribute("download", "flowpro_tasks.json");
+    document.body.appendChild(downloadAnchorNode);
+    downloadAnchorNode.click();
+    downloadAnchorNode.remove();
 }
 
 function escapeHTML(str) {

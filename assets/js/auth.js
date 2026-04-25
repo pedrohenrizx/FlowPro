@@ -43,3 +43,24 @@ function handleLogout() {
         window.location.href = '/login';
     });
 }
+
+async function handlePasswordReset(event) {
+    event.preventDefault();
+    const email = document.getElementById('email').value;
+    const errorMsg = document.getElementById('error-msg');
+    const errorText = document.getElementById('error-text');
+
+    try {
+        await Parse.User.requestPasswordReset(email);
+        Swal.fire('Success', 'Password reset email sent!', 'success').then(() => {
+            window.location.href = '/login';
+        });
+    } catch (error) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire('Error', error.message, 'error');
+        } else {
+            errorText.textContent = error.message;
+            errorMsg.classList.remove('hidden');
+        }
+    }
+}

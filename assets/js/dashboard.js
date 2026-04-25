@@ -15,9 +15,88 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', dateOptions);
 
     await loadStats(currentUser);
+    await loadChart(currentUser);
     await loadRecentTasks(currentUser);
     await loadRecentNotes(currentUser);
 });
+
+async function loadChart(user) {
+    const Session = Parse.Object.extend("PomodoroSession");
+    const query = new Parse.Query(Session);
+
+    // Get past 7 days
+    const today = new Date();
+    today.setHours(23, 59, 59, 999);
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(today.getDate() - 6);
+    sevenDaysAgo.setHours(0, 0, 0, 0);
+
+    query.equalTo("user", user);
+    query.greaterThanOrEqualTo("createdAt", sevenDaysAgo);
+    query.lessThanOrEqualTo("createdAt", today);
+
+    try {
+        const results = await query.find();
+
+        // Aggregate by day
+        const dataMap = {};
+        for(let i=0; i<7; i++) {
+            const d = new Date(sevenDaysAgo);
+            d.setDate(d.getDate() + i);
+            const dateStr = d.toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+            dataMap[dateStr] = 0;
+        }
+
+        results.forEach(session => {
+            const dateStr = session.createdAt.toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+            if (dataMap[dateStr] !== undefined) {
+                dataMap[dateStr] += session.get("duration") || 0;
+            }
+        });
+
+        const labels = Object.keys(dataMap);
+        const data = Object.values(dataMap);
+
+        const isDark = document.documentElement.classList.contains('dark');
+        const textColor = isDark ? '#9ca3af' : '#4b5563';
+        const gridColor = isDark ? '#374151' : '#f3f4f6';
+
+        const ctx = document.getElementById('productivity-chart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Focus Time (minutes)',
+                    data: data,
+                    backgroundColor: '#4f46e5',
+                    borderRadius: 4,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: textColor },
+                        grid: { color: gridColor }
+                    },
+                    x: {
+                        ticks: { color: textColor },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+    } catch (error) {
+        console.error("Error loading chart data", error);
+    }
+}
 
 async function loadStats(user) {
     try {

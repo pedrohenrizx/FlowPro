@@ -8,13 +8,19 @@
                 <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Calendar</h1>
                 <p class="text-gray-600 dark:text-gray-400 mt-1">View your upcoming task deadlines.</p>
             </div>
-            <div class="flex items-center space-x-4">
-                <button onclick="changeMonth(-1)" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors">
+            <div class="flex items-center space-x-2 md:space-x-4">
+                <button onclick="changeYear(-1)" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400 dark:text-gray-500 transition-colors hidden sm:block" title="Previous Year">
+                    <i class="fa-solid fa-angles-left"></i>
+                </button>
+                <button onclick="changeMonth(-1)" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors" title="Previous Month">
                     <i class="fa-solid fa-chevron-left"></i>
                 </button>
-                <h2 id="current-month-year" class="text-xl font-bold text-gray-900 dark:text-white w-48 text-center">Month Year</h2>
-                <button onclick="changeMonth(1)" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors">
+                <h2 id="current-month-year" class="text-xl font-bold text-gray-900 dark:text-white w-40 md:w-48 text-center">Month Year</h2>
+                <button onclick="changeMonth(1)" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300 transition-colors" title="Next Month">
                     <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <button onclick="changeYear(1)" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-400 dark:text-gray-500 transition-colors hidden sm:block" title="Next Year">
+                    <i class="fa-solid fa-angles-right"></i>
                 </button>
             </div>
         </header>

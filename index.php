@@ -28,6 +28,8 @@ $routes = [
     '/pomodoro' => 'views/pomodoro.php',
     '/notes' => 'views/notes.php',
     '/calendar' => 'views/calendar.php',
+    '/settings' => 'views/settings.php',
+    '/forgot-password' => 'views/forgot-password.php',
 ];
 
 // Fallback logic

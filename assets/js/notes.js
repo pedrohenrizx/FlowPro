@@ -1,10 +1,21 @@
 let allNotes = [];
 let currentNoteId = null;
+let autoSaveTimeout = null;
 
 document.addEventListener('DOMContentLoaded', () => {
     if (Parse.User.current()) {
         loadNotes();
     }
+
+    // Ctrl+S / Cmd+S shortcut
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+            e.preventDefault();
+            if (document.getElementById('editor-container').style.display !== 'none') {
+                saveNote();
+            }
+        }
+    });
 });
 
 async function loadNotes() {
@@ -17,7 +28,8 @@ async function loadNotes() {
     const Note = Parse.Object.extend("Note");
     const query = new Parse.Query(Note);
     query.equalTo("user", user);
-    query.descending("updatedAt");
+    query.addDescending("isPinned");
+    query.addDescending("updatedAt");
 
     try {
         allNotes = await query.find();
@@ -44,6 +56,7 @@ function renderNotesList(notesToRender) {
         if (contentPreview.length > 50) contentPreview = contentPreview.substring(0, 50) + '...';
 
         const dateStr = note.updatedAt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        const isPinned = note.get('isPinned');
 
         const div = document.createElement('div');
         div.className = `p-4 border-b border-gray-100 dark:border-gray-700/50 cursor-pointer hover:bg-indigo-50 dark:hover:bg-gray-700 transition-colors ${currentNoteId === note.id ? 'bg-indigo-50 dark:bg-gray-700 border-l-4 border-l-primary' : ''}`;
@@ -51,7 +64,10 @@ function renderNotesList(notesToRender) {
 
         div.innerHTML = `
             <div class="flex justify-between items-start mb-1">
-                <h3 class="font-medium text-gray-900 dark:text-white text-sm truncate pr-2 flex-1">${title}</h3>
+                <h3 class="font-medium text-gray-900 dark:text-white text-sm truncate pr-2 flex-1 flex items-center">
+                    ${isPinned ? '<i class="fa-solid fa-thumbtack text-yellow-500 mr-2 text-xs"></i>' : ''}
+                    ${title}
+                </h3>
                 <span class="text-xs text-gray-400 whitespace-nowrap">${dateStr}</span>
             </div>
             <p class="text-xs text-gray-500 dark:text-gray-400 truncate">${escapeHTML(contentPreview)}</p>
@@ -94,11 +110,13 @@ function createNewNote() {
     document.getElementById('note-title').value = '';
     document.getElementById('note-content').value = '';
     document.getElementById('current-note-id').value = '';
+    document.getElementById('note-preview').innerHTML = '';
 
     showEditor();
     renderNotesList(allNotes); // Removes active selection
     document.getElementById('note-title').focus();
     document.getElementById('btn-delete-note').classList.add('hidden');
+    document.getElementById('btn-pin-note').classList.add('hidden');
 }
 
 function openNote(id) {
@@ -108,11 +126,39 @@ function openNote(id) {
     currentNoteId = id;
     document.getElementById('current-note-id').value = id;
     document.getElementById('note-title').value = note.get('title') || '';
-    document.getElementById('note-content').value = note.get('content') || '';
+    const content = note.get('content') || '';
+    document.getElementById('note-content').value = content;
+
+    // Update preview
+    document.getElementById('note-preview').innerHTML = marked.parse(content);
 
     showEditor();
     renderNotesList(allNotes); // Updates active selection styling
     document.getElementById('btn-delete-note').classList.remove('hidden');
+
+    const pinBtn = document.getElementById('btn-pin-note');
+    pinBtn.classList.remove('hidden');
+    if (note.get('isPinned')) {
+        pinBtn.classList.add('text-yellow-500');
+        pinBtn.classList.remove('text-gray-400');
+    } else {
+        pinBtn.classList.remove('text-yellow-500');
+        pinBtn.classList.add('text-gray-400');
+    }
+}
+
+function handleNoteInput() {
+    // Update markdown preview immediately
+    const content = document.getElementById('note-content').value;
+    document.getElementById('note-preview').innerHTML = marked.parse(content);
+
+    // Auto-save logic
+    document.getElementById('save-status').textContent = 'Unsaved changes...';
+    if (autoSaveTimeout) clearTimeout(autoSaveTimeout);
+
+    autoSaveTimeout = setTimeout(() => {
+        saveNote(true);
+    }, 2000);
 }
 
 function showEditor() {
@@ -120,14 +166,19 @@ function showEditor() {
     document.getElementById('editor-container').style.display = 'flex';
 }
 
-async function saveNote() {
+async function saveNote(isAutoSave = false) {
     const user = Parse.User.current();
     if (!user) return;
 
     const btn = document.getElementById('btn-save-note');
     const originalText = btn.innerHTML;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Saving...';
-    btn.disabled = true;
+
+    if (!isAutoSave) {
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Saving...';
+        btn.disabled = true;
+    }
+
+    document.getElementById('save-status').textContent = 'Saving...';
 
     const id = document.getElementById('current-note-id').value;
     const title = document.getElementById('note-title').value || 'Untitled Note';
@@ -151,25 +202,33 @@ async function saveNote() {
     try {
         await note.save();
 
-        btn.innerHTML = '<i class="fa-solid fa-check mr-2"></i> Saved';
-        setTimeout(() => {
-            btn.innerHTML = originalText;
-            btn.disabled = false;
-        }, 2000);
+        if (!isAutoSave) {
+            btn.innerHTML = '<i class="fa-solid fa-check mr-2"></i> Saved';
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }, 2000);
+        }
+
+        document.getElementById('save-status').textContent = 'All changes saved';
 
         if (!id) {
             currentNoteId = note.id;
             document.getElementById('current-note-id').value = note.id;
             document.getElementById('btn-delete-note').classList.remove('hidden');
+            document.getElementById('btn-pin-note').classList.remove('hidden');
         }
 
         await loadNotes(); // Reload list to update dates and snippets
         renderNotesList(allNotes); // maintain selection
     } catch (error) {
         console.error("Error saving note", error);
-        alert("Failed to save note.");
-        btn.innerHTML = originalText;
-        btn.disabled = false;
+        document.getElementById('save-status').textContent = 'Failed to save';
+        if (!isAutoSave) {
+            Swal.fire('Error', 'Failed to save note.', 'error');
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
     }
 }
 
@@ -177,7 +236,17 @@ async function deleteCurrentNote() {
     const id = document.getElementById('current-note-id').value;
     if (!id) return;
 
-    if (!confirm('Are you sure you want to delete this note?')) return;
+    const result = await Swal.fire({
+        title: 'Are you sure?',
+        text: "You won't be able to revert this!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#4f46e5',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, delete it!'
+    });
+
+    if (!result.isConfirmed) return;
 
     const note = allNotes.find(n => n.id === id);
     if (!note) return;
@@ -188,8 +257,36 @@ async function deleteCurrentNote() {
         document.getElementById('editor-container').style.display = 'none';
         document.getElementById('empty-editor-state').style.display = 'flex';
         await loadNotes();
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: 'Note deleted',
+            showConfirmButton: false,
+            timer: 3000
+        });
     } catch (error) {
         console.error("Error deleting note", error);
-        alert("Failed to delete note.");
+        Swal.fire('Error', 'Failed to delete note.', 'error');
+    }
+}
+
+async function togglePinCurrentNote() {
+    const id = document.getElementById('current-note-id').value;
+    if (!id) return;
+
+    const note = allNotes.find(n => n.id === id);
+    if (!note) return;
+
+    const currentlyPinned = note.get('isPinned') || false;
+    note.set('isPinned', !currentlyPinned);
+
+    try {
+        await note.save();
+        await loadNotes(); // reloads and re-sorts
+        openNote(id); // refresh button state
+    } catch (error) {
+        console.error('Error toggling pin', error);
+        Swal.fire('Error', 'Failed to pin note.', 'error');
     }
 }

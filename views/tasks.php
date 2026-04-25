@@ -13,20 +13,36 @@
             </button>
         </header>
 
-        <!-- Filters -->
-        <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 mb-6 flex flex-wrap gap-4 items-center">
-            <span class="text-sm font-medium text-gray-500 dark:text-gray-400">Filter by:</span>
-            <select id="filter-status" onchange="loadTasks()" class="block w-40 pl-3 pr-10 py-2 text-base border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-primary focus:border-primary sm:text-sm rounded-md">
-                <option value="all">All Statuses</option>
-                <option value="pending" selected>Pending</option>
-                <option value="completed">Completed</option>
-            </select>
-            <select id="filter-priority" onchange="loadTasks()" class="block w-40 pl-3 pr-10 py-2 text-base border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-primary focus:border-primary sm:text-sm rounded-md">
-                <option value="all">All Priorities</option>
-                <option value="high">High</option>
-                <option value="medium">Medium</option>
-                <option value="low">Low</option>
-            </select>
+        <!-- Filters & Search -->
+        <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 mb-6 flex flex-wrap gap-4 items-center justify-between">
+            <div class="flex flex-wrap gap-4 items-center">
+                <div class="relative">
+                    <input type="text" id="search-tasks" oninput="applyClientFilters()" placeholder="Search tasks..." class="block w-48 pl-10 pr-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-md focus:ring-primary focus:border-primary dark:bg-gray-700 dark:text-white">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400"></i>
+                </div>
+                <span class="hidden md:inline text-sm font-medium text-gray-500 dark:text-gray-400">Filter:</span>
+                <select id="filter-status" onchange="loadTasks()" class="block w-32 pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-primary focus:border-primary rounded-md">
+                    <option value="all">All Statuses</option>
+                    <option value="pending" selected>Pending</option>
+                    <option value="completed">Completed</option>
+                </select>
+                <select id="filter-priority" onchange="loadTasks()" class="block w-32 pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-primary focus:border-primary rounded-md">
+                    <option value="all">All Priorities</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                </select>
+                <select id="sort-tasks" onchange="applyClientFilters()" class="block w-40 pl-3 pr-8 py-2 text-sm border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:outline-none focus:ring-primary focus:border-primary rounded-md">
+                    <option value="default">Sort by Default</option>
+                    <option value="deadline">Sort by Deadline</option>
+                    <option value="priority">Sort by Priority</option>
+                    <option value="newest">Sort by Newest</option>
+                </select>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="clearCompletedTasks()" class="text-sm bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-900/20 dark:hover:bg-red-900/40 dark:text-red-400 px-3 py-2 rounded-md transition-colors"><i class="fa-solid fa-trash-can mr-1"></i> Clear Completed</button>
+                <button onclick="exportTasks()" class="text-sm bg-gray-50 hover:bg-gray-100 text-gray-600 dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-300 px-3 py-2 rounded-md transition-colors"><i class="fa-solid fa-download mr-1"></i> Export JSON</button>
+            </div>
         </div>
 
         <!-- Task List -->

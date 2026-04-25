@@ -28,7 +28,10 @@
         <div class="flex-1 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col overflow-hidden h-[55vh] md:h-full" id="editor-container" style="display: none;">
             <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
                 <input type="text" id="note-title" placeholder="Note Title" class="text-xl font-bold bg-transparent border-none focus:outline-none focus:ring-0 text-gray-900 dark:text-white w-full mr-4 placeholder-gray-400">
-                <div class="flex space-x-2">
+                <div class="flex space-x-2 items-center">
+                    <button onclick="togglePinCurrentNote()" id="btn-pin-note" class="text-gray-400 hover:text-yellow-500 transition-colors hidden mr-2" title="Pin Note">
+                        <i class="fa-solid fa-thumbtack text-xl"></i>
+                    </button>
                     <button onclick="saveNote()" id="btn-save-note" class="bg-primary hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center">
                         <i class="fa-solid fa-floppy-disk mr-2"></i> Save
                     </button>
@@ -37,8 +40,16 @@
                     </button>
                 </div>
             </div>
-            <div class="flex-1 p-4 overflow-y-auto">
-                <textarea id="note-content" class="w-full h-full resize-none bg-transparent border-none focus:outline-none focus:ring-0 text-gray-800 dark:text-gray-200" placeholder="Start typing your note here..."></textarea>
+            <div class="flex-1 overflow-y-auto flex">
+                <div class="w-1/2 p-4 border-r border-gray-200 dark:border-gray-700">
+                    <textarea id="note-content" oninput="handleNoteInput()" class="w-full h-full resize-none bg-transparent border-none focus:outline-none focus:ring-0 text-gray-800 dark:text-gray-200" placeholder="Start typing your note here in Markdown..."></textarea>
+                </div>
+                <div class="w-1/2 p-4 overflow-y-auto prose dark:prose-invert max-w-none bg-gray-50 dark:bg-gray-800/50" id="note-preview">
+                    <!-- Markdown Preview -->
+                </div>
+            </div>
+            <div class="p-2 border-t border-gray-200 dark:border-gray-700 text-right text-xs text-gray-400" id="save-status">
+                All changes saved
             </div>
             <input type="hidden" id="current-note-id">
         </div>
@@ -59,6 +70,8 @@
 </div>
 
 <script src="assets/js/auth.js"></script>
+<!-- Marked.js for Markdown -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <script src="assets/js/notes.js"></script>
 
 <?php include 'includes/footer.php'; ?>

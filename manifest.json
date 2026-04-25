@@ -1,0 +1,16 @@
+{
+  "name": "FlowPro Productivity",
+  "short_name": "FlowPro",
+  "description": "Personal productivity web application.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Eo_circle_indigo_white_letter-f.svg/512px-Eo_circle_indigo_white_letter-f.svg.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
